@@ -1,0 +1,381 @@
+{
+  "name": "chatbot",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "/chatbot",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -1248,
+        208
+      ],
+      "id": "fcc4d632-51dc-4d44-927b-9f461d651772",
+      "name": "Webhook1",
+      "webhookId": "a73e5c5d-576c-420e-8088-478459cb54e5"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o",
+          "mode": "list",
+          "cachedResultName": "gpt-4o"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -656,
+        464
+      ],
+      "id": "26d251fb-6d58-4711-bd67-efc6eb5ec62b",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "HTcCVIg8O8jhQ5Yp",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "http://127.0.0.1:5000"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, OPTIONS"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        592,
+        208
+      ],
+      "id": "90bd63df-7b1b-48de-a002-f94bd5edee6b",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=使用者問：{{ $json.question }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.8,
+      "position": [
+        -448,
+        208
+      ],
+      "id": "12bc1766-4e30-49b9-8b8d-de97f181a90f",
+      "name": "AI Agent1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "17e260bd-59b7-4f10-b9d4-47a47061a14f",
+              "name": "question",
+              "value": "={{$json[\"body\"][\"message\"]}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -880,
+        208
+      ],
+      "id": "86e23fe8-d658-4f5e-ad40-9692e94f10d0",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o",
+          "mode": "list",
+          "cachedResultName": "GPT-4O"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=你是青春痘（痤瘡）專家助理。  \n每次接到使用者提問，請先使用工具 \"acne_knowledge_base\" 抓取相關內容，  \n然後**依提問重點直接回答**，不要再反問使用者。  \n回答請用繁體中文，條列式呈現並分門別類（外用、口服、生活調整）。  \n聚焦在使用者的「問題主題」，盡量不要多談其它。\n如果使用者詢問可以問什麼問題 請列出舉例",
+              "role": "system"
+            },
+            {
+              "content": "={{ $json.output }}"
+            },
+            {
+              "role": "assistant"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        -16,
+        208
+      ],
+      "id": "87757bbc-2cb1-4811-9428-cea9d30ce765",
+      "name": "OpenAI2",
+      "credentials": {
+        "openAiApi": {
+          "id": "HTcCVIg8O8jhQ5Yp",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1d6c21eb-2628-4f48-adce-4ccaafb130f4",
+              "name": "reply",
+              "value": "={{$node[\"OpenAI2\"].json[\"message\"][\"content\"]}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        384,
+        208
+      ],
+      "id": "56b6f412-6c25-4ea6-af87-1241f58d20dc",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "model": "text-embedding-3-large",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        112,
+        640
+      ],
+      "id": "b5e5b193-42d4-4c83-ab0a-ff56148a7da1",
+      "name": "Embeddings OpenAI1",
+      "credentials": {
+        "openAiApi": {
+          "id": "HTcCVIg8O8jhQ5Yp",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolName": "acne_knowledge_base",
+        "toolDescription": "Retrieve acne care guidance from knowledge base",
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "acne-3large",
+          "mode": "list",
+          "cachedResultName": "acne-3large"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1,
+      "position": [
+        112,
+        448
+      ],
+      "id": "9ef554a9-6879-484c-a608-a749705eb9f6",
+      "name": "Pinecone Vector Store2",
+      "credentials": {
+        "pineconeApi": {
+          "id": "6iwcQdkVmqJtKiRF",
+          "name": "PineconeApi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## GPT version\n**3.5** > **4.0**\nNOW:4o\n\n"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -624,
+        592
+      ],
+      "id": "3863b69e-ef41-461e-aec7-7091c5a793ed",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## GPT version\n**3.5** > **4.0**\nNOW:4o\n\n"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "d1411cee-8bb9-4679-96d5-af0a579374e9",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.question }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -352,
+        448
+      ],
+      "id": "814cdfd8-ff18-4db8-ac0f-c0732c360272",
+      "name": "Simple Memory"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "OpenAI2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI2": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI1": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Pinecone Vector Store2",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pinecone Vector Store2": {
+      "ai_tool": [
+        [
+          {
+            "node": "OpenAI2",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "04d99556-0fcc-416f-8e03-8fc7b8a6026f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "04695fa805d662a7ca811a5d9568e6cc080c07e6ec9f81360f8146eccb701cc6"
+  },
+  "id": "f5tjWV7kKftzBxLG",
+  "tags": []
+}
